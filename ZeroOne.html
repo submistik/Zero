@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZeroOne Buttons with Star Background</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      background: black;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    .btn {
+      position: relative;
+      z-index: 2;
+      padding: 15px 40px;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      overflow: hidden;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255,255,255,0.6);
+    }
+
+    .youtube {
+      background: #ff0000;
+    }
+
+    .spotify {
+      background: #1DB954;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <canvas id="particles"></canvas>
+
+  <button class="btn youtube" id="youtubeBtn">Подписаться</button>
+  <button class="btn spotify" id="spotifyBtn">Spotify</button>
+
+  <script>
+    // =========================
+    // ЗВЁЗДНЫЙ ФОН
+    // =========================
+    const starsCanvas = document.getElementById("stars");
+    const starsCtx = starsCanvas.getContext("2d");
+    starsCanvas.width = window.innerWidth;
+    starsCanvas.height = window.innerHeight;
+
+    let stars = [];
+    const numStars = 150;
+
+    for (let i = 0; i < numStars; i++) {
+      stars.push({
+        x: Math.random() * starsCanvas.width,
+        y: Math.random() * starsCanvas.height,
+        r: Math.random() * 2,
+        dx: (Math.random() - 0.5) * 0.5,
+        dy: (Math.random() - 0.5) * 0.5
+      });
+    }
+
+    function animateStars() {
+      starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      starsCtx.fillStyle = "white";
+
+      stars.forEach(s => {
+        starsCtx.beginPath();
+        starsCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        starsCtx.fill();
+
+        s.x += s.dx;
+        s.y += s.dy;
+
+        // если звезда выходит за экран — вернуть
+        if (s.x < 0) s.x = starsCanvas.width;
+        if (s.x > starsCanvas.width) s.x = 0;
+        if (s.y < 0) s.y = starsCanvas.height;
+        if (s.y > starsCanvas.height) s.y = 0;
+      });
+
+      requestAnimationFrame(animateStars);
+    }
+
+    animateStars();
+
+    // =========================
+    // ЧАСТИЦЫ ДЛЯ КНОПОК
+    // =========================
+    const particlesCanvas = document.getElementById("particles");
+    const ctx = particlesCanvas.getContext("2d");
+    particlesCanvas.width = window.innerWidth;
+    particlesCanvas.height = window.innerHeight;
+
+    let particles = [];
+
+    function createParticles(x, y, colors) {
+      for (let i = 0; i < 40; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          r: Math.random() * 3 + 2,
+          dx: (Math.random() - 0.5) * 6,
+          dy: (Math.random() - 0.5) * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 100
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
+
+      particles.forEach((p, index) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        p.x += p.dx;
+        p.y += p.dy;
+        p.life--;
+
+        if (p.life <= 0) {
+          particles.splice(index, 1);
+        }
+      });
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+
+    // =========================
+    // КНОПКИ
+    // =========================
+    function handleClick(btn, url, colors) {
+      const rect = btn.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      createParticles(x, y, colors);
+
+      // открыть ссылку
+      window.open(url, "_blank");
+
+      // временный текст
+      const originalText = btn.textContent;
+      btn.textContent = "Вы перешли по ссылке";
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }, 200000); // 200 секунд
+    }
+
+    document.getElementById("youtubeBtn").addEventListener("click", (e) => {
+      handleClick(
+        e.target,
+        "https://youtube.com/@zeroone00-1?si=y1sRuLtxHytm5I4_",
+        ["#ff4d4d", "#ffcc00", "#00aaff", "#ffffff"]
+      );
+    });
+
+    document.getElementById("spotifyBtn").addEventListener("click", (e) => {
+      handleClick(
+        e.target,
+        "https://open.spotify.com/user/31bm3ipsk6gs4byoptpmmwg7usum?si=18b032686e804aff",
+        ["#1DB954", "#1ed760", "#1aa34a"]
+      );
+    });
+
+    // resize
+    window.addEventListener("resize", () => {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+      particlesCanvas.width = window.innerWidth;
+      particlesCanvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
